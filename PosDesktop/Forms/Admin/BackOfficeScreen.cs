@@ -26,10 +26,10 @@ sealed class BackOfficeScreen : UserControl
             new("CATALOG", "Products", Role.Manager, () => new ProductsPage(Catalog())),
             new("CATALOG", "Categories", Role.Manager, () => new CategoriesPage(Catalog())),
             new("CATALOG", low > 0 ? $"Inventory  · {low} low" : "Inventory", Role.Manager, () => new InventoryPage(Catalog(), Stock())),
-            new("SALES", "Sales", Role.Manager, null, "step 8"),
-            new("SALES", "Customers", Role.Manager, null, "step 8"),
+            new("SALES", "Sales", Role.Manager, () => new SalesPage(new SaleService(main.Db), user, () => main.Settings)),
+            new("SALES", "Customers", Role.Manager, () => new CustomersPage(new CustomerService(main.Db), new SaleService(main.Db), user)),
             new("SALES", "Reports", Role.Manager, null, "step 9"),
-            new("ADMIN", "Staff", Role.Admin, null, "step 8"),
+            new("ADMIN", "Staff", Role.Admin, () => new StaffPage(new StaffService(main.Db, user), user)),
             new("ADMIN", "Settings", Role.Admin, () => new SettingsPage(Catalog(), main)),
         ];
 

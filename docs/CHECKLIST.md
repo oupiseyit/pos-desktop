@@ -15,6 +15,7 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: Sell (a3), Customer (a4), Pay (a5), Receipt (a6) + printing, Settings live preview
 - [x] 7. StockService (receive, count, movements, low stock) + shared scan lookup: 8 tests pass (stock = Σ movements holds)
   - [ ] Windows: Inventory (b5) Receive / Count / Movements / Low stock tabs work
-- [ ] 8. Sales list + void (a7, b6), customers (b7), staff (b9)
+- [x] 8. Sales list + void, customers (edit/delete/history), StaffService: 10 tests pass (void returns stock once, self-demote blocked)
+  - [ ] Windows: Recent sales (a7), Sales (b6), Customers (b7), Staff (b9) work; reprint + void from both
 - [ ] 9. Dashboard + reports (b2, b8) + ReportService tests
 - [ ] 10. Single-file self-contained publish runs on a clean Windows PC

@@ -44,7 +44,7 @@ sealed class SellScreen : UserControl
         Disposed += (_, _) => timer.Dispose();
         var menu = Theme.SecondaryButton("Menu ▾", 100, 32);
         var strip = new ContextMenuStrip();
-        strip.Items.Add("Recent sales (step 8)").Enabled = false;
+        strip.Items.Add("Recent sales", null, (_, _) => LeaveSale(() => main.ShowScreen(new RecentSalesScreen(main))));
         strip.Items.Add("Back office", null, (_, _) => LeaveSale(main.ShowBackOfficeLogin));
         strip.Items.Add("Sign out", null, (_, _) => LeaveSale(main.SignOut));
         menu.Click += (_, _) => strip.Show(menu, new Point(0, menu.Height));

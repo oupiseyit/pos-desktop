@@ -4,6 +4,13 @@ using PosDesktop.Core.Data;
 
 namespace PosDesktop.Core.Domain;
 
+public sealed record SaleFilter(
+    DateOnly? From = null, DateOnly? To = null, Guid? CashierId = null, Guid? CustomerId = null,
+    SaleStatus? Status = null, string? Customer = null, string? ReceiptNo = null);
+
+/// <summary>One line of a sales list. Payment is "Cash", "Card", "Other" or "Split".</summary>
+public sealed record SaleRow(Guid Id, string ReceiptNo, DateTime CreatedAt, string Cashier, string? Customer, string Payment, decimal Total, SaleStatus Status);
+
 /// <summary>Completing a sale. Port of pos-system routes/sales.ts POST (minus sync/idempotency: there is one till).</summary>
 public sealed class SaleService(PosDb db)
 {
@@ -83,6 +90,100 @@ public sealed class SaleService(PosDb db)
             throw;
         }
         return sale;
+    }
+
+    /// <summary>
+    /// Sales list (A7, B6, B7), newest first. A cashier only ever sees their own sales from today (SALE-9);
+    /// for them only the receipt-number filter applies.
+    /// </summary>
+    public List<SaleRow> List(User viewer, SaleFilter filter, int take = 500)
+    {
+        var q = db.Sales.AsQueryable();
+        if (viewer.Role == Role.Cashier)
+        {
+            var (gte, lt) = LocalDays.Utc(LocalDays.Today, LocalDays.Today);
+            q = q.Where(s => s.CashierId == viewer.Id && s.CreatedAt >= gte && s.CreatedAt < lt);
+        }
+        else
+        {
+            if (filter.From is { } f)
+            {
+                var gte = LocalDays.Utc(f, f).Gte;
+                q = q.Where(s => s.CreatedAt >= gte);
+            }
+            if (filter.To is { } t)
+            {
+                var lt = LocalDays.Utc(t, t).Lt;
+                q = q.Where(s => s.CreatedAt < lt);
+            }
+            if (filter.CashierId is { } cid) q = q.Where(s => s.CashierId == cid);
+            if (filter.CustomerId is { } custId) q = q.Where(s => s.CustomerId == custId);
+            if (filter.Status is { } st) q = q.Where(s => s.Status == st);
+            if (!string.IsNullOrWhiteSpace(filter.Customer))
+            {
+                var like = $"%{filter.Customer.Trim()}%";
+                q = q.Where(s => s.Customer != null && EF.Functions.Like(s.Customer.Name, like));
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(filter.ReceiptNo))
+        {
+            var like = $"%{filter.ReceiptNo.Trim()}%";
+            q = q.Where(s => EF.Functions.Like(s.ReceiptNo, like));
+        }
+        return q.OrderByDescending(s => s.CreatedAt).ThenByDescending(s => s.ReceiptNo).Take(take)
+            .Select(s => new
+            {
+                s.Id, s.ReceiptNo, s.CreatedAt, Cashier = s.Cashier!.Name, Customer = s.Customer != null ? s.Customer.Name : null, s.Total, s.Status,
+                Methods = s.Payments.Select(p => p.Method).ToList(), // distinct in memory: SQLite can't translate it here
+            })
+            .AsEnumerable()
+            .Select(s => new SaleRow(s.Id, s.ReceiptNo, s.CreatedAt, s.Cashier, s.Customer,
+                s.Methods.Distinct().Count() == 1 ? s.Methods[0].ToString() : "Split", s.Total, s.Status))
+            .ToList();
+    }
+
+    /// <summary>Completed sales and net total for one local day (B6 subtitle, dashboard).</summary>
+    public (int Count, decimal Net) DaySummary(DateOnly day)
+    {
+        var (gte, lt) = LocalDays.Utc(day, day);
+        var q = db.Sales.Where(s => s.Status == SaleStatus.Completed && s.CreatedAt >= gte && s.CreatedAt < lt);
+        return (q.Count(), q.Sum(s => s.Total));
+    }
+
+    public List<(Guid Id, string Name)> Staff() =>
+        db.Users.OrderBy(u => u.Name).Select(u => new { u.Id, u.Name }).AsEnumerable().Select(u => (u.Id, u.Name)).ToList();
+
+    /// <summary>SALE-10: manager voids a completed sale once, with a reason. Stock comes back as RETURN movements.</summary>
+    public Sale Void(User actor, Guid saleId, string reason)
+    {
+        if (actor.Role < Role.Manager) throw new UnauthorizedAccessException("Manager role required");
+        reason = Input.Required("Reason", reason, 500);
+        var sale = db.Sales.Include(s => s.Items).SingleOrDefault(s => s.Id == saleId) ?? throw new ValidationException("Sale not found");
+        if (sale.Status == SaleStatus.Voided) throw new ValidationException("Sale is already voided");
+
+        using var tx = db.Database.BeginTransaction();
+        sale.Status = SaleStatus.Voided;
+        sale.VoidedById = actor.Id;
+        sale.VoidedAt = DateTime.UtcNow;
+        sale.VoidReason = reason;
+        var ids = sale.Items.Select(i => i.ProductId).ToList();
+        var products = db.Products.Where(p => ids.Contains(p.Id)).ToDictionary(p => p.Id);
+        foreach (var item in sale.Items)
+        {
+            products[item.ProductId].StockQty += item.Qty;
+            db.StockMovements.Add(new StockMovement { ProductId = item.ProductId, QtyChange = item.Qty, Reason = StockReason.Return, SaleId = sale.Id, UserId = actor.Id });
+        }
+        try
+        {
+            db.SaveChanges();
+            tx.Commit();
+        }
+        catch
+        {
+            db.ChangeTracker.Clear();
+            throw;
+        }
+        return Get(sale.Id);
     }
 
     /// <summary>A sale with everything the receipt needs.</summary>
