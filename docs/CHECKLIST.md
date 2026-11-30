@@ -6,7 +6,7 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
 - [x] 1. Scaffold solution (Core lib + WinForms exe + xUnit): builds clean, test runner works on Mac
   - [ ] Windows: exe launches and shows the placeholder window
 - [x] 2. `Totals.cs` + tests (parity with pos-system `totals.ts`): 6 tests pass
-- [ ] 3. DbContext, initial migration, seed
+- [x] 3. DbContext, initial migration, seed: 6 DB tests pass (seed idempotent, stock = Σ movements, money exact in SQL)
 - [ ] 4. AuthService + PIN login (a2) + back-office login (b1)
 - [ ] 5. Products, categories, settings (b3, b4, b10)
 - [ ] 6. Sell → Customer → Pay → Receipt (a3–a6) + SaleService tests
