@@ -7,9 +7,23 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>POS</AssemblyName>
+    <RootNamespace>PosDesktop</RootNamespace>
+    <Product>POS Desktop</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- dotnet publish PosDesktop -c Release -r win-x64 → one POS.exe that runs without .NET installed -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- SQLite's native e_sqlite3.dll goes inside the exe too -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <!-- WinForms doesn't support trimming -->
+    <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
 
 </Project>

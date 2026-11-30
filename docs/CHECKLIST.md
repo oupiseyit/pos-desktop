@@ -19,4 +19,5 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: Recent sales (a7), Sales (b6), Customers (b7), Staff (b9) work; reprint + void from both
 - [x] 9. ReportService (daily, products, cashiers, payments + expected cash, low stock, inventory value) + CSV: 6 tests pass
   - [ ] Windows: Dashboard (b2) and Reports (b8) pages work, CSV opens in Excel
-- [ ] 10. Single-file self-contained publish runs on a clean Windows PC
+- [x] 10. Single-file self-contained publish: `POS.exe` (win-x64, 55 MB, SQLite bundled) builds from macOS
+  - [ ] Windows: `POS.exe` runs on a clean PC with no .NET installed

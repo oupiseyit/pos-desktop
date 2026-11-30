@@ -6,9 +6,27 @@ This is the desktop port of [pos-system](https://github.com/oupiseyit/pos-system
 
 **Stack:** .NET 10 · C# WinForms · EF Core 10 · SQLite · xUnit
 
-**Status:** in development. Working so far: first-run setup, PIN and back-office sign-in, products, categories, settings, inventory (receive, count, movements, low stock), the full sale flow (sell → customer → pay → receipt), recent sales with reprint and void, sales history, customers, staff, dashboard and reports with CSV export. Still to come: a verified run on Windows and a single-file .exe build. See [docs/CHECKLIST.md](docs/CHECKLIST.md) and [docs/PLAN.md](docs/PLAN.md).
+**Status:** in development. Working so far: first-run setup, PIN and back-office sign-in, products, categories, settings, inventory (receive, count, movements, low stock), the full sale flow (sell → customer → pay → receipt), recent sales with reprint and void, sales history, customers, staff, dashboard and reports with CSV export, and a single-file `POS.exe` build. Still to come: a verified run of every screen on Windows. See [docs/CHECKLIST.md](docs/CHECKLIST.md) and [docs/PLAN.md](docs/PLAN.md).
 
-## Run (Windows)
+## Install on a shop PC
+
+Build the app once (on Windows, macOS or Linux, with the .NET 10 SDK):
+
+```bash
+dotnet publish PosDesktop -c Release -r win-x64 -o publish
+```
+
+This produces **one file, `publish/POS.exe`** (about 55 MB). It includes .NET and SQLite, so the shop PC needs nothing installed.
+
+1. Copy `POS.exe` to the shop PC, e.g. `C:\POS\POS.exe`, and make a desktop shortcut.
+2. Set the receipt printer as the Windows default printer.
+3. Start it and create the owner account.
+
+The exe isn't code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time. Click **More info → Run anyway**.
+
+**Back up** `%LocalAppData%\PosDesktop\pos.db`: it holds all the shop's data. Copy it while the app is closed. To update the app, replace `POS.exe`; the database is kept and upgraded automatically on the next start.
+
+## Run from source (Windows)
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
