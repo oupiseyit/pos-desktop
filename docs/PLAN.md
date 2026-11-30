@@ -29,22 +29,24 @@ Because there is one PC and no server, some web features no longer apply:
 - **xUnit** for business logic tests.
 - Validation: plain guard methods in the services throw `ValidationException`, and the forms show the message. Zod's role at the request boundary now belongs to the service layer.
 
-## Layout (fewest projects that still allow testing)
+## Layout
 ```
-pos-desktop/            (repo root)
-  PosDesktop.sln
-  PosDesktop/            WinForms exe
-    Data/PosDb.cs        DbContext + entities (port of prisma/schema.prisma)
+pos-desktop/                 (repo root)
+  PosDesktop.slnx
+  Directory.Build.props      nullable, warnings-as-errors, EnableWindowsTargeting
+  PosDesktop.Core/           net10.0 class library (no UI, runs/tests on any OS)
+    Data/PosDb.cs            DbContext + entities (port of prisma/schema.prisma)
     Data/Migrations/
-    Domain/Totals.cs     port of apps/api/src/totals.ts
+    Domain/Totals.cs         port of apps/api/src/totals.ts
     Domain/SaleService.cs, StockService.cs, AuthService.cs, ReportService.cs
-    Forms/Pos/*          a2 PIN login, a3 Sell, a4 Customer, a5 Pay, a6 Receipt, a7 Recent sales
-    Forms/Admin/*        b1 Login, b2 Dashboard … b10 Settings
-    Theme.cs             colors/fonts copied from mockups/v2/styles.css tokens
-    Seed.cs              first-run admin + dev data (mirrors apps/api/src/seed.ts)
-  PosDesktop.Tests/      xUnit, references PosDesktop
+    Seed.cs                  first-run admin + dev data (mirrors apps/api/src/seed.ts)
+  PosDesktop/                net10.0-windows WinForms exe, references Core
+    Forms/Pos/*              a2 PIN login, a3 Sell, a4 Customer, a5 Pay, a6 Receipt, a7 Recent sales
+    Forms/Admin/*            b1 Login, b2 Dashboard … b10 Settings
+    Theme.cs                 colors/fonts copied from docs/mockups/styles.css tokens
+  PosDesktop.Tests/          xUnit (net10.0), references Core only
 ```
-Domain and UI stay in a single exe project. Split them out only if a second UI ever turns up.
+Core is split from the exe because a test project that references a `-windows` project needs the Windows Desktop runtime, which can't run on macOS.
 
 ## Porting map (reuse the logic and change only the syntax)
 | Source | Target | Notes |

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PosDesktop.Core/PosDesktop.Core.csproj" />
+  <Project Path="PosDesktop.Tests/PosDesktop.Tests.csproj" />
+  <Project Path="PosDesktop/PosDesktop.csproj" />
+</Solution>

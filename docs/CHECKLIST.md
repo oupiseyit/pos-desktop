@@ -3,7 +3,8 @@
 Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
 
 - [x] 0. Repo created, plan, CLAUDE.md, mockups
-- [ ] 1. Scaffold solution (WinForms exe + xUnit tests)
+- [x] 1. Scaffold solution (Core lib + WinForms exe + xUnit): builds clean, test runner works on Mac
+  - [ ] Windows: exe launches and shows the placeholder window
 - [ ] 2. `Totals.cs` + tests (parity with pos-system `totals.ts`)
 - [ ] 3. DbContext, initial migration, seed
 - [ ] 4. AuthService + PIN login (a2) + back-office login (b1)
