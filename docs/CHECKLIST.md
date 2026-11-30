@@ -1,0 +1,15 @@
+# Checklist
+
+Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
+
+- [x] 0. Repo created, plan, CLAUDE.md, mockups
+- [ ] 1. Scaffold solution (WinForms exe + xUnit tests)
+- [ ] 2. `Totals.cs` + tests (parity with pos-system `totals.ts`)
+- [ ] 3. DbContext, initial migration, seed
+- [ ] 4. AuthService + PIN login (a2) + back-office login (b1)
+- [ ] 5. Products, categories, settings (b3, b4, b10)
+- [ ] 6. Sell → Customer → Pay → Receipt (a3–a6) + SaleService tests
+- [ ] 7. Inventory (b5) + StockService tests
+- [ ] 8. Sales list + void (a7, b6), customers (b7), staff (b9)
+- [ ] 9. Dashboard + reports (b2, b8) + ReportService tests
+- [ ] 10. Single-file self-contained publish runs on a clean Windows PC
