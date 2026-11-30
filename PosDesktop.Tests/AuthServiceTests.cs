@@ -4,26 +4,13 @@ using PosDesktop.Core.Domain;
 
 namespace PosDesktop.Tests;
 
-public sealed class AuthServiceTests : IDisposable
+public sealed class AuthServiceTests : TestDb
 {
-    readonly string _path = Path.Combine(Path.GetTempPath(), $"pos-test-{Guid.NewGuid()}.db");
-    readonly PosDb _db;
     readonly AuthService _auth;
 
-    public AuthServiceTests()
-    {
-        _db = PosDb.Open(_path);
-        _auth = new AuthService(_db);
-    }
+    public AuthServiceTests() => _auth = new AuthService(Db);
 
-    public void Dispose()
-    {
-        _db.Dispose();
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        File.Delete(_path);
-    }
-
-    User Cashier() => _db.Users.Single(u => u.Role == Role.Cashier);
+    User Cashier() => Db.Users.Single(u => u.Role == Role.Cashier);
 
     void WithDemo() => _auth.CreateOwner("owner@shop.com", "change-me", addDemoData: true);
 
@@ -35,7 +22,7 @@ public sealed class AuthServiceTests : IDisposable
         Assert.Throws<ValidationException>(() => _auth.CreateOwner("owner@shop.com", "short", false));
         _auth.CreateOwner("Owner@Shop.com", "change-me", false);
         Assert.False(_auth.NeedsFirstRun());
-        Assert.Equal(Role.Admin, _db.Users.Single().Role);
+        Assert.Equal(Role.Admin, Db.Users.Single().Role);
         Assert.Throws<ValidationException>(() => _auth.CreateOwner("other@shop.com", "change-me", false));
     }
 
@@ -59,7 +46,7 @@ public sealed class AuthServiceTests : IDisposable
         WithDemo();
         var cashier = Cashier();
         cashier.Active = false;
-        _db.SaveChanges();
+        Db.SaveChanges();
         Assert.Throws<AuthException>(() => _auth.LoginPin(cashier.Id, Seed.DevPin));
         Assert.DoesNotContain(_auth.PinUsers(), u => u.Id == cashier.Id);
     }
@@ -100,7 +87,7 @@ public sealed class AuthServiceTests : IDisposable
         WithDemo();
         var cashier = Cashier();
         cashier.LockedUntil = DateTime.UtcNow.AddSeconds(-1);
-        _db.SaveChanges();
+        Db.SaveChanges();
         Assert.Null(_auth.LoginPin(cashier.Id, Seed.DevPin).LockedUntil);
     }
 }

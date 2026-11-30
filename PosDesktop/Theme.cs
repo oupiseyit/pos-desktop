@@ -136,6 +136,54 @@ static class Theme
         return bar;
     }
 
+    public static readonly Font Mono = new("Consolas", 10.5f);
+
+    /// <summary>Page heading + grey subtitle, as at the top of every back-office page.</summary>
+    public static TableLayoutPanel PageTitle(string title, Label subtitle)
+    {
+        subtitle.ForeColor = Text2;
+        var t = Text_(title, H1);
+        t.Margin = new Padding(0, 0, 0, 4);
+        return Column(t, subtitle);
+    }
+
+    /// <summary>Read-only, full-row-select table styled like the mockup tables.</summary>
+    public static DataGridView Grid()
+    {
+        var g = new DataGridView
+        {
+            Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false,
+            AllowUserToResizeRows = false, RowHeadersVisible = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            MultiSelect = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, BackgroundColor = Surface,
+            BorderStyle = BorderStyle.FixedSingle, CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal, GridColor = Border,
+            EnableHeadersVisualStyles = false, ColumnHeadersHeight = 40,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+            ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
+            RowTemplate = { Height = 44 },
+        };
+        g.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+        {
+            BackColor = Surface2, ForeColor = Text3, Font = Small, SelectionBackColor = Surface2, SelectionForeColor = Text3,
+            Padding = new Padding(8, 0, 8, 0),
+        };
+        g.DefaultCellStyle = new DataGridViewCellStyle
+        {
+            BackColor = Surface, ForeColor = Text, Font = Body, SelectionBackColor = Primary50, SelectionForeColor = Text,
+            Padding = new Padding(8, 0, 8, 0),
+        };
+        return g;
+    }
+
+    public static DataGridViewTextBoxColumn Col(string header, float weight = 100, bool number = false, bool mono = false)
+    {
+        var c = new DataGridViewTextBoxColumn { HeaderText = header, FillWeight = weight, SortMode = DataGridViewColumnSortMode.NotSortable };
+        if (number) c.DefaultCellStyle.Alignment = c.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+        if (number || mono) c.DefaultCellStyle.Font = Mono;
+        return c;
+    }
+
+    public static string Money(decimal value) => value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
     public static GraphicsPath Rounded(Rectangle r, int radius)
     {
         var d = radius * 2;

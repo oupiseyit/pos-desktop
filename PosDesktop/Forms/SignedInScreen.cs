@@ -1,9 +1,9 @@
 namespace PosDesktop.Forms;
 
-// ponytail: placeholder landing page; replaced by Sell (a3, step 6) and the back-office shell (step 5)
+// ponytail: placeholder POS landing page; replaced by Sell (a3) in step 6
 sealed class SignedInScreen : UserControl
 {
-    public SignedInScreen(MainForm main, bool backOffice)
+    public SignedInScreen(MainForm main)
     {
         BackColor = Theme.Bg;
         var user = main.CurrentUser!;
@@ -11,7 +11,7 @@ sealed class SignedInScreen : UserControl
         signOut.Click += (_, _) => main.SignOut();
         var col = Theme.Column(
             Theme.Text_($"Signed in as {user.Name} · {user.Role}", Theme.H2),
-            Theme.Text_(backOffice ? "Back office screens come in step 5." : "The Sell screen comes in step 6.", Theme.Body, Theme.Text2));
+            Theme.Text_("The Sell screen comes in step 6.", Theme.Body, Theme.Text2));
         foreach (Control c in col.Controls) c.Anchor = AnchorStyles.None;
         Controls.Add(Theme.Center(col));
         var s = main.Settings;
