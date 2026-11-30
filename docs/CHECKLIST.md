@@ -13,7 +13,8 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: back-office shell, Products (b3), Categories (b4) and Settings (b10) pages work
 - [x] 6. Cart, PayState, SaleService, CustomerService, Receipt: 27 tests pass (totals, split pay, stock + movements, all-or-nothing)
   - [ ] Windows: Sell (a3), Customer (a4), Pay (a5), Receipt (a6) + printing, Settings live preview
-- [ ] 7. Inventory (b5) + StockService tests
+- [x] 7. StockService (receive, count, movements, low stock) + shared scan lookup: 8 tests pass (stock = Σ movements holds)
+  - [ ] Windows: Inventory (b5) Receive / Count / Movements / Low stock tabs work
 - [ ] 8. Sales list + void (a7, b6), customers (b7), staff (b9)
 - [ ] 9. Dashboard + reports (b2, b8) + ReportService tests
 - [ ] 10. Single-file self-contained publish runs on a clean Windows PC

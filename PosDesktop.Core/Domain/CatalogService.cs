@@ -40,6 +40,20 @@ public sealed partial class CatalogService(PosDb db, User actor)
         return q.OrderBy(p => p.Name).ThenBy(p => p.Id).ToList();
     }
 
+    /// <summary>
+    /// Scanner/search Enter: an exact barcode or SKU wins, else the only match. Returns the product, or null
+    /// with how many products matched (0 = "Not found", more = "pick one").
+    /// </summary>
+    public (Product? Hit, int Matches) FindForScan(string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return (null, 0);
+        var matches = Products(text);
+        var hit = matches.FirstOrDefault(p => p.Barcode == text || string.Equals(p.Sku, text, StringComparison.OrdinalIgnoreCase))
+                  ?? (matches.Count == 1 ? matches[0] : null);
+        return (hit, matches.Count);
+    }
+
     /// <summary>Creates (id null) or updates a product.</summary>
     public Product SaveProduct(Guid? id, ProductInput input)
     {

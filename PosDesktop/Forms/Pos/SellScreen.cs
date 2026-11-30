@@ -159,17 +159,13 @@ sealed class SellScreen : UserControl
         _tiles.ResumeLayout();
     }
 
-    /// <summary>Enter in the search box: a scanner sends the barcode + Enter. Exact barcode/SKU wins, else a single match.</summary>
+    /// <summary>Enter in the search box: a scanner sends the barcode + Enter.</summary>
     void Scan()
     {
-        var text = _search.Text.Trim();
-        if (text.Length == 0) return;
-        var matches = _catalog.Products(text);
-        var hit = matches.FirstOrDefault(p => p.Barcode == text || string.Equals(p.Sku, text, StringComparison.OrdinalIgnoreCase))
-                  ?? (matches.Count == 1 ? matches[0] : null);
+        var (hit, matches) = _catalog.FindForScan(_search.Text);
         if (hit is null)
         {
-            _status.Text = matches.Count == 0 ? $"  Not found: {text}" : "  Pick one below";
+            if (_search.Text.Trim().Length > 0) _status.Text = matches == 0 ? $"  Not found: {_search.Text.Trim()}" : "  Pick one below";
             _search.SelectAll();
             return;
         }

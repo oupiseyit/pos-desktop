@@ -17,13 +17,15 @@ sealed class BackOfficeScreen : UserControl
         BackColor = Theme.Bg;
         var user = main.CurrentUser!;
         CatalogService Catalog() => new(main.Db, user);
+        StockService Stock() => new(main.Db, user);
+        var low = Stock().LowStock().Count;
 
         Page[] pages =
         [
             new("", "Dashboard", Role.Manager, null, "step 9"),
             new("CATALOG", "Products", Role.Manager, () => new ProductsPage(Catalog())),
             new("CATALOG", "Categories", Role.Manager, () => new CategoriesPage(Catalog())),
-            new("CATALOG", "Inventory", Role.Manager, null, "step 7"),
+            new("CATALOG", low > 0 ? $"Inventory  · {low} low" : "Inventory", Role.Manager, () => new InventoryPage(Catalog(), Stock())),
             new("SALES", "Sales", Role.Manager, null, "step 8"),
             new("SALES", "Customers", Role.Manager, null, "step 8"),
             new("SALES", "Reports", Role.Manager, null, "step 9"),
