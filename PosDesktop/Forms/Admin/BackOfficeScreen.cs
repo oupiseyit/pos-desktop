@@ -6,7 +6,7 @@ namespace PosDesktop.Forms.Admin;
 /// <summary>Back-office shell (B2–B10): sidebar nav, top bar with breadcrumb, page area.</summary>
 sealed class BackOfficeScreen : UserControl
 {
-    sealed record Page(string Section, string Label, Role MinRole, Func<Control>? Create, string Pending = "");
+    sealed record Page(string Section, string Label, Role MinRole, Func<Control> Create);
 
     readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(28, 24, 28, 24), BackColor = Theme.Bg };
     readonly Label _crumb = Theme.Text_("", Theme.Body, Theme.Text2);
@@ -20,15 +20,29 @@ sealed class BackOfficeScreen : UserControl
         StockService Stock() => new(main.Db, user);
         var low = Stock().LowStock().Count;
 
-        Page[] pages =
+        // The dashboard's links open a given report: remember which, then show the Reports page
+        string? reportStart = null;
+        Page[] pages = [];
+        void OpenReport(string name)
+        {
+            reportStart = name;
+            Show(pages.Single(p => p.Label == "Reports"));
+        }
+
+        pages =
         [
-            new("", "Dashboard", Role.Manager, null, "step 9"),
+            new("", "Dashboard", Role.Manager, () => new DashboardPage(new ReportService(main.Db), new SaleService(main.Db), user, OpenReport)),
             new("CATALOG", "Products", Role.Manager, () => new ProductsPage(Catalog())),
             new("CATALOG", "Categories", Role.Manager, () => new CategoriesPage(Catalog())),
             new("CATALOG", low > 0 ? $"Inventory  · {low} low" : "Inventory", Role.Manager, () => new InventoryPage(Catalog(), Stock())),
             new("SALES", "Sales", Role.Manager, () => new SalesPage(new SaleService(main.Db), user, () => main.Settings)),
             new("SALES", "Customers", Role.Manager, () => new CustomersPage(new CustomerService(main.Db), new SaleService(main.Db), user)),
-            new("SALES", "Reports", Role.Manager, null, "step 9"),
+            new("SALES", "Reports", Role.Manager, () =>
+            {
+                var page = new ReportsPage(new ReportService(main.Db), Catalog(), reportStart);
+                reportStart = null;
+                return page;
+            }),
             new("ADMIN", "Staff", Role.Admin, () => new StaffPage(new StaffService(main.Db, user), user)),
             new("ADMIN", "Settings", Role.Admin, () => new SettingsPage(Catalog(), main)),
         ];
@@ -74,7 +88,7 @@ sealed class BackOfficeScreen : UserControl
         Controls.Add(_content);
         Controls.Add(top);
         Controls.Add(sidebar);
-        Show(pages[1]); // Products until the dashboard exists
+        Show(pages[0]);
     }
 
     static Button NavButton(string text)
@@ -100,7 +114,7 @@ sealed class BackOfficeScreen : UserControl
         }
         _crumb.Text = (page.Section.Length > 0 ? ToTitle(page.Section) + " / " : "") + page.Label;
 
-        var control = page.Create?.Invoke() ?? Theme.Text_($"{page.Label} comes in {page.Pending}.", Theme.Body, Theme.Text2);
+        var control = page.Create();
         control.Dock = DockStyle.Fill;
         foreach (Control old in _content.Controls.Cast<Control>().ToList()) old.Dispose();
         _content.Controls.Add(control);

@@ -12,6 +12,7 @@ sealed class RecentSalesScreen : UserControl
     readonly DataGridView _grid = Theme.Grid();
     readonly SaleDetailPanel _detail;
     List<SaleRow> _rows = [];
+    static readonly Font Struck = new(Theme.Mono, FontStyle.Strikeout);
 
     public RecentSalesScreen(MainForm main)
     {
@@ -61,7 +62,7 @@ sealed class RecentSalesScreen : UserControl
         {
             var r = _grid.Rows.Add(s.ReceiptNo, s.CreatedAt.ToLocalTime().ToString("HH:mm"), s.Cashier, Theme.Money(s.Total), s.Status == SaleStatus.Voided ? "● Voided" : "● Completed");
             _grid.Rows[r].Cells[4].Style.ForeColor = s.Status == SaleStatus.Voided ? Theme.Danger : Theme.Primary;
-            if (s.Status == SaleStatus.Voided) _grid.Rows[r].Cells[3].Style.Font = new Font(Theme.Mono, FontStyle.Strikeout);
+            if (s.Status == SaleStatus.Voided) _grid.Rows[r].Cells[3].Style.Font = Struck;
         }
         var idx = keep is { } id ? _rows.FindIndex(r => r.Id == id) : -1;
         if (_rows.Count > 0) _grid.CurrentCell = _grid.Rows[Math.Max(0, idx)].Cells[0];

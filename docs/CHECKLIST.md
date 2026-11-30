@@ -17,5 +17,6 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: Inventory (b5) Receive / Count / Movements / Low stock tabs work
 - [x] 8. Sales list + void, customers (edit/delete/history), StaffService: 10 tests pass (void returns stock once, self-demote blocked)
   - [ ] Windows: Recent sales (a7), Sales (b6), Customers (b7), Staff (b9) work; reprint + void from both
-- [ ] 9. Dashboard + reports (b2, b8) + ReportService tests
+- [x] 9. ReportService (daily, products, cashiers, payments + expected cash, low stock, inventory value) + CSV: 6 tests pass
+  - [ ] Windows: Dashboard (b2) and Reports (b8) pages work, CSV opens in Excel
 - [ ] 10. Single-file self-contained publish runs on a clean Windows PC

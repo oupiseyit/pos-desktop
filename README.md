@@ -6,7 +6,7 @@ This is the desktop port of [pos-system](https://github.com/oupiseyit/pos-system
 
 **Stack:** .NET 10 · C# WinForms · EF Core 10 · SQLite · xUnit
 
-**Status:** in development. Working so far: first-run setup, PIN and back-office sign-in, products, categories, settings, inventory (receive, count, movements, low stock), the full sale flow (sell → customer → pay → receipt), recent sales with reprint and void, sales history, customers and staff. Still to come: dashboard and reports. See [docs/CHECKLIST.md](docs/CHECKLIST.md) and [docs/PLAN.md](docs/PLAN.md).
+**Status:** in development. Working so far: first-run setup, PIN and back-office sign-in, products, categories, settings, inventory (receive, count, movements, low stock), the full sale flow (sell → customer → pay → receipt), recent sales with reprint and void, sales history, customers, staff, dashboard and reports with CSV export. Still to come: a verified run on Windows and a single-file .exe build. See [docs/CHECKLIST.md](docs/CHECKLIST.md) and [docs/PLAN.md](docs/PLAN.md).
 
 ## Run (Windows)
 
