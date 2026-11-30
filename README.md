@@ -10,7 +10,15 @@ This is the desktop port of [pos-system](https://github.com/oupiseyit/pos-system
 
 ## Install on a shop PC
 
-Build the app once (on Windows, macOS or Linux, with the .NET 10 SDK):
+**Easiest:** download `POS.exe` from the latest [release](https://github.com/oupiseyit/pos-desktop/releases). Every push to `main` also builds it: open the run under [Actions](https://github.com/oupiseyit/pos-desktop/actions) and download the `POS-…` artifact.
+
+To publish a release (tests run, then `POS.exe` is built on Windows and attached):
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Or build it yourself (on Windows, macOS or Linux, with the .NET 10 SDK):
 
 ```bash
 dotnet publish PosDesktop -c Release -r win-x64 -o publish
