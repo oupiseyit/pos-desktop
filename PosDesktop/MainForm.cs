@@ -49,7 +49,7 @@ public sealed class MainForm : Form
     public void SignIn(User user, bool backOffice)
     {
         CurrentUser = user;
-        ShowScreen(backOffice ? new BackOfficeScreen(this) : new SignedInScreen(this));
+        ShowScreen(backOffice ? new BackOfficeScreen(this) : new SellScreen(this));
     }
 
     public void SignOut()

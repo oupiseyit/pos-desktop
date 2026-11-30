@@ -11,7 +11,8 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: first-run screen, PIN login (a2) and back-office login (b1) work and match the mockups
 - [x] 5. CatalogService (products, categories, settings: validation + roles): 9 tests pass
   - [ ] Windows: back-office shell, Products (b3), Categories (b4) and Settings (b10) pages work
-- [ ] 6. Sell → Customer → Pay → Receipt (a3–a6) + SaleService tests
+- [x] 6. Cart, PayState, SaleService, CustomerService, Receipt: 27 tests pass (totals, split pay, stock + movements, all-or-nothing)
+  - [ ] Windows: Sell (a3), Customer (a4), Pay (a5), Receipt (a6) + printing, Settings live preview
 - [ ] 7. Inventory (b5) + StockService tests
 - [ ] 8. Sales list + void (a7, b6), customers (b7), staff (b9)
 - [ ] 9. Dashboard + reports (b2, b8) + ReportService tests

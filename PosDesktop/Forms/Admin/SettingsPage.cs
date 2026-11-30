@@ -4,8 +4,7 @@ using PosDesktop.Core.Domain;
 
 namespace PosDesktop.Forms.Admin;
 
-// ponytail: the mockup's live receipt preview arrives with the receipt itself (A6, step 6)
-/// <summary>B10 · Shop settings (admin only). These details print on every receipt.</summary>
+/// <summary>B10 · Shop settings (admin only), with a live receipt preview. These details print on every receipt.</summary>
 sealed class SettingsPage : UserControl
 {
     const int W = 560;
@@ -72,6 +71,21 @@ sealed class SettingsPage : UserControl
             Field("Footer", footer),
             save, saved);
         foreach (Control c in col.Controls) c.Margin = new Padding(0, 0, 0, 12);
-        Controls.Add(col);
+
+        // Live preview: the sample sale rendered with the (unsaved) values as you type
+        var preview = new ReceiptView();
+        void Refresh_() => preview.SetLines(Receipt.Lines(Receipt.Sample(), new Setting
+        {
+            ShopName = shopName.Text, Address = address.Text.Trim(), Phone = phone.Text.Trim(), TaxId = taxId.Text.Trim(),
+            Currency = currency.Text, ReceiptFooter = footer.Text.Trim(),
+        }));
+        foreach (var box in new[] { shopName, address, phone, taxId, currency, footer }) box.TextChanged += (_, _) => Refresh_();
+        Refresh_();
+        var previewCol = Theme.Column(Theme.Text_("Live preview · 80 mm", Theme.Bold, Theme.Text2), preview);
+        previewCol.Margin = new Padding(40, 70, 0, 0);
+
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        row.Controls.AddRange([col, previewCol]);
+        Controls.Add(row);
     }
 }
