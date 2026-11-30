@@ -1,16 +1,23 @@
+using PosDesktop.Core.Data;
+
 namespace PosDesktop;
 
 static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
-    }    
+        PosDb db;
+        try
+        {
+            db = PosDb.Open();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Could not open the database at {PosDb.DefaultPath}\n\n{ex.Message}", "POS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        using (db) Application.Run(new MainForm(db));
+    }
 }

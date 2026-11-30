@@ -4,7 +4,8 @@ namespace PosDesktop.Core.Data;
 // (no offline sync) and Setting.Timezone (the PC's own time zone is used).
 // All DateTime values are UTC.
 
-public enum Role { Admin, Manager, Cashier }
+// Ordered by rank so `role >= Role.Manager` works (stored as text, so order is safe to rely on)
+public enum Role { Cashier, Manager, Admin }
 public enum StockReason { Sale, Receive, Adjust, Return }
 public enum SaleStatus { Completed, Voided }
 public enum PaymentMethod { Cash, Card, Other }

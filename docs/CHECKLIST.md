@@ -7,7 +7,8 @@ Steps from [PLAN.md](PLAN.md). One commit per step. Tick only when verified.
   - [ ] Windows: exe launches and shows the placeholder window
 - [x] 2. `Totals.cs` + tests (parity with pos-system `totals.ts`): 6 tests pass
 - [x] 3. DbContext, initial migration, seed: 6 DB tests pass (seed idempotent, stock = Σ movements, money exact in SQL)
-- [ ] 4. AuthService + PIN login (a2) + back-office login (b1)
+- [x] 4. AuthService (first-run owner, back-office login, PIN with 5-try / 15-min lockout): 7 tests pass
+  - [ ] Windows: first-run screen, PIN login (a2) and back-office login (b1) work and match the mockups
 - [ ] 5. Products, categories, settings (b3, b4, b10)
 - [ ] 6. Sell → Customer → Pay → Receipt (a3–a6) + SaleService tests
 - [ ] 7. Inventory (b5) + StockService tests
